@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز مواعيد المستشفى - الشفاء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="bg-gray-50">
+    <!-- نظام الإشعارات -->
+    <div id="notification" class="notification"></div>
+
+    <!-- نافذة تفاصيل الخدمات -->
+    <div id="service-modal" class="modal">
+        <div class="modal-content relative p-6">
+            <span class="close-modal">&times;</span>
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <!-- نافذة رفع الشعار -->
+    <div id="logo-modal" class="modal">
+        <div class="modal-content relative p-6">
+            <span class="close-modal">&times;</span>
+            <div class="p-4">
+                <h3 class="text-xl font-bold text-gray-900 mb-4">رفع شعار المستشفى</h3>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">اختر صورة الشعار</label>
+                    <input type="file" id="logo-upload" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">معاينة الشعار</label>
+                    <div id="logo-preview" class="border border-gray-300 rounded-lg p-4 flex justify-center items-center h-32 bg-gray-50">
+                        <p class="text-gray-500">سيظهر الشعار هنا</p>
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button id="save-logo" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition duration-300">
+                        حفظ الشعار
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <!-- شعار المستشفى - يمكن تغييره -->
+                        <div id="hospital-logo" class="bg-blue-100 p-2 rounded-lg">
+                            <i class="fas fa-hospital text-blue-600 text-2xl"></i>
+                        </div>
+                        <span class="text-xl font-bold text-gray-900 mr-3">مستشفى الشفاء</span>
+                    </div>
+                </div>
+                
+                <!-- قائمة التنقل الرئيسية -->
+                <div class="hidden md:flex md:items-center md:space-x-1">
+                    <a href="#" class="nav-link active" data-page="home">الرئيسية</a>
+                    <a href="#" class="nav-link" data-page="doctors">الأطباء</a>
+                    <a href="#" class="nav-link" data-page="services">الخدمات</a>
+                    <a href="#" class="nav-link" data-page="booking">حجز موعد</a>
+                    <a href="#" class="nav-link" data-page="my-bookings">مواعيدي</a>
+                    <a href="#" class="nav-link" data-page="about">عن المستشفى</a>
+                    <a href="#" class="nav-link" id="change-logo">تغيير الشعار</a>
+                </div>
+                
+                <!-- زر القائمة المنسدلة للشاشات الصغيرة -->
+                <div class="flex items-center">
+                    <button type="button" id="mobile-menu-button" class="md:hidden inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50 ml-3">
+                        <span class="sr-only">فتح القائمة الرئيسية</span>
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- القائمة المنسدلة للشاشات الصغيرة -->
+            <div id="mobile-menu" class="hidden md:hidden">
+                <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                    <a href="#" class="nav-link-mobile active block" data-page="home">الرئيسية</a>
+                    <a href="#" class="nav-link-mobile block" data-page="doctors">الأطباء</a>
+                    <a href="#" class="nav-link-mobile block" data-page="services">الخدمات</a>
+                    <a href="#" class="nav-link-mobile block" data-page="booking">حجز موعد</a>
+                    <a href="#" class="nav-link-mobile block" data-page="my-bookings">مواعيدي</a>
+                    <a href="#" class="nav-link-mobile block" data-page="about">عن المستشفى</a>
+                    <a href="#" class="nav-link-mobile block" id="change-logo-mobile">تغيير الشعار</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوى الصفحات -->
+    <div id="page-container">
+        <!-- سيتم تحميل محتوى الصفحات هنا ديناميكياً -->
+    </div>
+
+    <!-- قسم الاتصال -->
+    <div class="py-16 bg-gray-50" id="contact-section">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-2 lg:gap-12">
+                <div>
+                    <h2 class="text-3xl font-extrabold text-gray-900">تواصل معنا</h2>
+                    <p class="mt-4 text-lg text-gray-600">
+                        لديك استفسار أو تحتاج إلى مساعدة؟ فريق الدعم لدينا متاح على مدار الساعة لمساعدتك.
+                    </p>
+                    <div class="mt-8">
+                        <div class="flex items-start p-4 bg-white rounded-xl shadow-sm">
+                            <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3">
+                                <i class="fas fa-map-marker-alt text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="mr-4">
+                                <h3 class="text-lg font-bold text-gray-900">العنوان</h3>
+                                <p class="mt-1 text-gray-600">امدرمان شارع النص</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start p-4 bg-white rounded-xl shadow-sm mt-4">
+                            <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3">
+                                <i class="fas fa-phone-alt text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="mr-4">
+                                <h3 class="text-lg font-bold text-gray-900">الهاتف</h3>
+                                <p class="mt-1 text-gray-600">+249927695709</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start p-4 bg-white rounded-xl shadow-sm mt-4">
+                            <div class="flex-shrink-0 bg-blue-100 rounded-lg p-3">
+                                <i class="fas fa-envelope text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="mr-4">
+                                <h3 class="text-lg font-bold text-gray-900">البريد الإلكتروني</h3>
+                                <p class="mt-1 text-gray-600">info@alshifa-hospital.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-12 lg:mt-0">
+                    <div class="bg-white py-8 px-8 rounded-2xl shadow-lg">
+                        <h3 class="text-xl font-bold text-gray-900">أرسل لنا رسالة</h3>
+                        <form class="mt-6" id="contact-form">
+                            <div>
+                                <label for="full-name" class="block text-sm font-medium text-gray-700 mb-2">الاسم الكامل</label>
+                                <input type="text" id="full-name" name="full-name" class="mt-1 block w-full py-3 px-4 border border-gray-300 bg-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div class="mt-6">
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-2">البريد الإلكتروني</label>
+                                <input type="email" id="email" name="email" class="mt-1 block w-full py-3 px-4 border border-gray-300 bg-white rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div class="mt-6">
+                                <label for="message" class="block text-sm font-medium text-gray-700 mb-2">الرسالة</label>
+                                <textarea id="message" name="message" rows="4" class="mt-1 block w-full border border-gray-300 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 py-3 px-4" required></textarea>
+                            </div>
+                            <div class="mt-8">
+                                <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-lg text-base font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300">
+                                    إرسال الرسالة
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم البراند -->
+    <div class="branding-section">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <div class="brand-logo mawed-logo">
+                        <i class="fas fa-calendar-alt"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">موعد موعد</p>
+                        <p class="text-xs text-gray-500">أحد مشاريع</p>
+                    </div>
+                </div>
+                <div class="flex items-center">
+                    <div class="brand-logo brir-logo">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-600">شركة برير</p>
+                        <p class="text-xs text-gray-500">للتطوير التقني</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="bg-gray-800 text-white pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-2 gap-10 md:grid-cols-4">
+                <div>
+                    <div class="flex items-center">
+                        <div id="footer-logo" class="bg-blue-100 p-2 rounded-lg">
+                            <i class="fas fa-hospital text-blue-600 text-2xl"></i>
+                        </div>
+                        <span class="text-xl font-bold text-white mr-3">مستشفى الشفاء</span>
+                    </div>
+                    <p class="mt-4 text-gray-300 text-sm">
+                        نقدم رعاية صحية عالية الجودة باستخدام أحدث التقنيات وأفضل الكوادر الطبية المتخصصة لضمان راحة وشفاء مرضانا.
+                    </p>
+                    <div class="mt-6 flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                            <i class="fab fa-facebook-f text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition duration-300">
+                            <i class="fab fa-youtube text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold tracking-wider uppercase mb-4">عن المستشفى</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" class="text-gray-300">من نحن</a></li>
+                        <li><a href="#" class="text-gray-300">فريق العمل</a></li>
+                        <li><a href="#" class="text-gray-300">الأخبار والفعاليات</a></li>
+                        <li><a href="#" class="text-gray-300">الوظائف</a></li>
+                        <li><a href="#" class="text-gray-300">الشهادات والاعتمادات</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold tracking-wider uppercase mb-4">الخدمات</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" class="text-gray-300">التخصصات الطبية</a></li>
+                        <li><a href="#" class="text-gray-300">الفحوصات الدورية</a></li>
+                        <li><a href="#" class="text-gray-300">الطوارئ</a></li>
+                        <li><a href="#" class="text-gray-300">الرعاية المنزلية</a></li>
+                        <li><a href="#" class="text-gray-300">الفحوصات المخبرية</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold tracking-wider uppercase mb-4">روابط سريعة</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" class="text-gray-300">حجز موعد</a></li>
+                        <li><a href="#" class="text-gray-300">الأسئلة الشائعة</a></li>
+                        <li><a href="#" class="text-gray-300">الشروط والأحكام</a></li>
+                        <li><a href="#" class="text-gray-300">سياسة الخصوصية</a></li>
+                        <li><a href="#" class="text-gray-300">اتصل بنا</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-16 border-t border-gray-700 pt-8 text-center">
+                <p class="text-base text-gray-400">
+                    &copy; 2025 مستشفى الشفاء. نظام حجز المواعيد "موعد موعد" هو أحد مشاريع شركة برير للتطوير التقني.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- تحميل ملفات الجافاسكريبت -->
+    <script src="js/utils.js"></script>
+    <script src="js/navigation.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
